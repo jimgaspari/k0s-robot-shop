@@ -2,7 +2,7 @@ package v1
 
 // Edges are services with an empty default route/cluster to get them
 // showing up green on the dashboard in 1.x
-#Edge: edge = {
+#Edge: {
 	#Service
 
 	// Cannot be changed within a gsl.#Edge definition.
@@ -16,15 +16,6 @@ package v1
 	// - Multiple gateways with the same exposed_port will be coalesced into a single deployed
 	// ingress service.
 	gateways: [...(#LoadBalancer | #ClusterIP | #NodePort | #ExternalName | #OpenshiftRoute)] | *[#LoadBalancer]
-
-	// We create a dangling cluster for edge to show up green
-	// in the greymatter dashboard.
-	raw_upstreams: {
-		(edge.name): {
-			#Upstream
-			namespace: edge.context.globals.namespace
-		}
-	}
 }
 
 // EdgeConfig is used in the service definition

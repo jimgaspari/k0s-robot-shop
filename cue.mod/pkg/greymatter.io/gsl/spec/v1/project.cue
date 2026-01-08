@@ -1,9 +1,15 @@
 package v1
 
 #Project: {
+	feature_flags?: #FeatureFlags
+
 	tcm: #GreymatterService
 	epo: #GreymatterService
 	spo: #GreymatterService
+}
+
+#FeatureFlags: {
+	enable_proxy_next?: bool
 }
 
 #ContainerSpec: {

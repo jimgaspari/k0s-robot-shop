@@ -33,7 +33,7 @@ redis: gsl.#Service & {
 			gsl.#TCPListener
 			gsl.#SpireListener & {
 				#context: context.SpireContext
-				#subjects: []
+				#subjects: ["robot-shop-cart", "robot-shop-user"]
 			}
 
 			upstream: {

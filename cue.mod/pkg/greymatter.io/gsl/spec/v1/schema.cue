@@ -29,6 +29,7 @@ import (
 	sidecar: {
 		default_ingress_port: int
 		ms_timestamp_enabled: bool
+		image?: string
 	}
 
 	spire: {

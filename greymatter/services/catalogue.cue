@@ -33,7 +33,7 @@ catalogue: gsl.#Service & {
 			gsl.#HTTPListener
 			gsl.#SpireListener & {
 				#context: context.SpireContext
-				#subjects: []
+				#subjects: ["robot-shop-cart", "robot-shop-ratings", "robot-shop-web"]
 			}
 
 			routes: {
@@ -58,6 +58,26 @@ catalogue: gsl.#Service & {
 			gsl.#SpireListener & {
 				#context: context.SpireContext
 				#subjects: ["prometheus"]
+			}
+		}
+	}
+
+	egress: {
+		"mongodb": {
+			gsl.#TCPListener
+
+			port: 27017
+
+			upstream: {
+				gsl.#Upstream
+				gsl.#SpireUpstream & {
+					#context: context.SpireContext
+					#subjects: ["robot-shop-mongodb"]
+				}
+
+				name:            "mongodb"
+				namespace:       "robot-shop"
+				target_listener: "mongodb"
 			}
 		}
 	}

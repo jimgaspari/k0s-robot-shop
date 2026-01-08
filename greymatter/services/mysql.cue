@@ -33,7 +33,7 @@ mysql: gsl.#Service & {
 			gsl.#TCPListener
 			gsl.#SpireListener & {
 				#context: context.SpireContext
-				#subjects: []
+				#subjects: ["robot-shop-ratings", "robot-shop-shipping"]
 			}
 
 			upstream: {

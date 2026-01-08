@@ -549,9 +549,15 @@ _#OIDCAuthenticationSecrets: {
 }
 
 #AuditFilter: {
-	#options: http.#ObservablesConfig
-	config:   #options
-	name:     "audit"
+	// Support both old proxy (gm.observables) and new proxy2 (greymatter.audits) configs
+	// Default to old format (*), but allow new format if payloadEmission or opensearch is present
+	#options: *http.#ObservablesConfig | golang.#AuditsConfig
+
+	config: #options
+	// Name resolution is handled at parse time in common-go/pkg/gsl/controlv1_filters.go
+	// The parser will detect payloadEmission or opensearch fields and use "greymatter_audits",
+	// otherwise defaults to "audit" for old proxy config
+	name: "audit"
 }
 #CSRFFilter: {
 	#options: envoy_csrf.#CsrfPolicy
@@ -721,7 +727,8 @@ _#OIDCAuthenticationSecrets: {
 			                "SecAuditLogFormat JSON",
 			                "Include @crs-setup-conf",
 			                "Include @owasp_crs/*.conf",
-			                "SecDefaultAction \\"log,allow,phase:2\\""
+						    "SecRuleRemoveById 942100",
+						    "SecRule REQUEST_COOKIES|!REQUEST_COOKIES:/__utm/|REQUEST_COOKIES_NAMES|REQUEST_HEADERS:User-Agent|REQUEST_HEADERS:Referer|ARGS_NAMES|ARGS|XML:/* \\"@detectSQLi\\" \\"id:942100,phase:2,block,capture,t:none,t:utf8toUnicode,t:urlDecodeUni,t:removeNulls,msg:'SQL Injection Attack Detected via libinjection',logdata:'Matched Data: %{TX.0} found within %{MATCHED_VAR_NAME}: %{MATCHED_VAR}',tag:'application-multi',tag:'language-multi',tag:'platform-multi',tag:'attack-sqli',tag:'paranoia-level/1',tag:'OWASP_CRS',tag:'OWASP_CRS/ATTACK-SQLI',tag:'capec/1000/152/248/66',tag:'PCI/6.5.2',ver:'OWASP_CRS/4.14.0',severity:'CRITICAL',setvar:'tx.inbound_anomaly_score_pl1=+%{tx.critical_anomaly_score}',setvar:'tx.sql_injection_score=+%{tx.critical_anomaly_score}'\\""
 			            ]
 			        },
 			        "default_directives": "default"

@@ -98,7 +98,7 @@ package v1
 		ip: *"0.0.0.0" | _
 	}
 
-	#Egress: (#HTTPListener | #TCPListener | #UDPListener | #AutoEgressListener) & {
+	#Egress: (#HTTPListener | #TCPListener | #UDPListener | #AutoEgressListener | #PassthroughHTTPListener) & {
 		ip: *"127.0.0.1" | _
 	}
 }

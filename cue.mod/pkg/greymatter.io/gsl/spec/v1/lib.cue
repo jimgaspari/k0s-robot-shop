@@ -2,6 +2,8 @@ package v1
 
 import (
 	envoy_tcp_proxy "envoyproxy.io/envoy-cue/spec/extensions/filters/network/tcp_proxy/v3"
+	http_inspector "envoyproxy.io/envoy-cue/spec/extensions/filters/listener/http_inspector/v3"
+	original_dst "envoyproxy.io/envoy-cue/spec/extensions/filters/listener/original_dst/v3"
 	udp "envoyproxy.io/envoy-cue/spec/extensions/filters/udp/udp_proxy/v3"
 	core "envoyproxy.io/envoy-cue/spec/deps/cncf/xds/go/xds/core/v3"
 	matcherapi "envoyproxy.io/envoy-cue/spec/deps/cncf/xds/go/xds/type/matcher/v3"
@@ -180,25 +182,53 @@ import (
 
 	protocol: "http_auto"
 	routes:   #Routes
+
+	non_auto: true
 }
 
 #AutoEgressListener: {
 	#TCPListenerSchema
+	http_inspector.#HttpInspector
 
-	// need to clear this value
-	domain_name: ""
-
+	audit_options?: #AuditFilter.#options
 	filter_order?: [...string]
 	filters: [...]
-
 	protocol: "http_auto"
-	domains: [...#Domain]
-	port: int | *10901
+	routes:   #Routes
+	domains: [...string]
+	port: *10901 | _
 }
 
-#Domain: {
-	matches: [...string]
-	routes: #Routes
+#PassthroughHTTPListener: {
+	#TCPListenerSchema
+	original_dst.#OriginalDst
+
+	audit_options?: #AuditFilter.#options
+	filter_order?: [...string]
+	filters: [...]
+	protocol: "http_auto"
+	domains: [...string] | *["*"]
+	port: *10901 | _
+	routes: {
+		"/": {
+			zone_key:    #DEFAULT_ZONE
+			route_match: {
+				match_type: *"prefix" | "exact" | "regex"
+				path:       "/"
+			}
+
+			upstreams: {
+				"passthrough": {
+					#UpstreamSchema
+
+					name: "passthrough"
+					original_dst_lb_config: use_http_header: true
+					lb_policy: "CLUSTER_PROVIDED"
+					dns_type:  "ORIGINAL_DST"
+				}
+			}
+		}
+	}
 }
 
 #UDPListener: t={

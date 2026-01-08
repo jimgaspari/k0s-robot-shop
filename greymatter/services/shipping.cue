@@ -33,7 +33,7 @@ shipping: gsl.#Service & {
 			gsl.#HTTPListener
 			gsl.#SpireListener & {
 				#context: context.SpireContext
-				#subjects: []
+				#subjects: ["robot-shop-web"]
 			}
 
 			routes: {
@@ -58,6 +58,60 @@ shipping: gsl.#Service & {
 			gsl.#SpireListener & {
 				#context: context.SpireContext
 				#subjects: ["prometheus"]
+			}
+		}
+	}
+
+	egress: {
+		"services": {
+			gsl.#AutoEgressListener
+
+			custom_headers: [
+				{
+					key:   "x-forwarded-proto"
+					value: "https"
+				},
+			]
+
+			domains: [
+				"cart:8080",
+			]
+
+			routes: {
+				"/shipping/": {
+					prefix_rewrite: "/shipping/"
+
+					upstreams: {
+						"cart": {
+							gsl.#Upstream
+							gsl.#SpireUpstream & {
+								#context: context.SpireContext
+								#subjects: ["robot-shop-cart"]
+							}
+
+							namespace:       "robot-shop"
+							target_listener: "cart"
+						}
+					}
+				}
+			}
+		}
+
+		"mysql": {
+			gsl.#TCPListener
+
+			port: 3306
+
+			upstream: {
+				gsl.#Upstream
+				gsl.#SpireUpstream & {
+					#context: context.SpireContext
+					#subjects: ["robot-shop-mysql"]
+				}
+
+				name:            "mysql"
+				namespace:       "robot-shop"
+				target_listener: "mysql"
 			}
 		}
 	}

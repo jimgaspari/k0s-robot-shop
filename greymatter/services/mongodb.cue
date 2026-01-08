@@ -33,7 +33,7 @@ mongodb: gsl.#Service & {
 			gsl.#TCPListener
 			gsl.#SpireListener & {
 				#context: context.SpireContext
-				#subjects: []
+				#subjects: ["robot-shop-catalogue", "robot-shop-user"]
 			}
 
 			upstream: {

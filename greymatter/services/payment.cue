@@ -33,7 +33,7 @@ payment: gsl.#Service & {
 			gsl.#HTTPListener
 			gsl.#SpireListener & {
 				#context: context.SpireContext
-				#subjects: []
+				#subjects: ["robot-shop-web"]
 			}
 
 			routes: {
@@ -58,6 +58,95 @@ payment: gsl.#Service & {
 			gsl.#SpireListener & {
 				#context: context.SpireContext
 				#subjects: ["prometheus"]
+			}
+		}
+	}
+
+	egress: {
+		"services": {
+			gsl.#AutoEgressListener
+
+			custom_headers: [
+				{
+					key:   "x-forwarded-proto"
+					value: "https"
+				},
+			]
+
+			domains: [
+				"cart:8080",
+				"user:8080",
+			]
+
+			routes: {
+				"/cart/": {
+					prefix_rewrite: "/cart/"
+
+					upstreams: {
+						"cart": {
+							gsl.#Upstream
+							gsl.#SpireUpstream & {
+								#context: context.SpireContext
+								#subjects: ["robot-shop-cart"]
+							}
+
+							namespace:       "robot-shop"
+							target_listener: "cart"
+						}
+					}
+				}
+
+				"/check/": {
+					prefix_rewrite: "/check/"
+
+					upstreams: {
+						"user": {
+							gsl.#Upstream
+							gsl.#SpireUpstream & {
+								#context: context.SpireContext
+								#subjects: ["robot-shop-user"]
+							}
+
+							namespace:       "robot-shop"
+							target_listener: "user"
+						}
+					}
+				}
+
+				"/order/": {
+					prefix_rewrite: "/order/"
+
+					upstreams: {
+						"user": {
+							gsl.#Upstream
+							gsl.#SpireUpstream & {
+								#context: context.SpireContext
+								#subjects: ["robot-shop-user"]
+							}
+
+							namespace:       "robot-shop"
+							target_listener: "user"
+						}
+					}
+				}
+			}
+		}
+
+		"rabbitmq": {
+			gsl.#TCPListener
+
+			port: 5672
+
+			upstream: {
+				gsl.#Upstream
+				gsl.#SpireUpstream & {
+					#context: context.SpireContext
+					#subjects: ["robot-shop-rabbitmq"]
+				}
+
+				name:            "rabbitmq"
+				namespace:       "robot-shop"
+				target_listener: "rabbitmq"
 			}
 		}
 	}

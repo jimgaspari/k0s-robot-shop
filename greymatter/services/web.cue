@@ -87,6 +87,212 @@ web: gsl.#Service & {
 			}
 		}
 	}
+
+	egress: {
+		"catalogue": {
+			gsl.#AutoEgressListener
+
+			custom_headers: [
+				{
+					key:   "x-forwarded-proto"
+					value: "https"
+				},
+			]
+
+			domains: [
+				"catalogue:8080",
+			]
+
+			routes: {
+				"/": {
+					prefix_rewrite: "/"
+
+					upstreams: {
+						"catalogue": {
+							gsl.#Upstream
+							gsl.#SpireUpstream & {
+								#context: context.SpireContext
+								#subjects: ["robot-shop-catalogue"]
+							}
+
+							namespace:       "robot-shop"
+							target_listener: "catalogue"
+						}
+					}
+				}
+			}
+		}
+
+		"user": {
+			gsl.#AutoEgressListener
+
+			custom_headers: [
+				{
+					key:   "x-forwarded-proto"
+					value: "https"
+				},
+			]
+
+			domains: [
+				"user:8080",
+			]
+
+			routes: {
+				"/": {
+					prefix_rewrite: "/"
+
+					upstreams: {
+						"user": {
+							gsl.#Upstream
+							gsl.#SpireUpstream & {
+								#context: context.SpireContext
+								#subjects: ["robot-shop-user"]
+							}
+
+							namespace:       "robot-shop"
+							target_listener: "user"
+						}
+					}
+				}
+			}
+		}
+
+		"cart": {
+			gsl.#AutoEgressListener
+
+			custom_headers: [
+				{
+					key:   "x-forwarded-proto"
+					value: "https"
+				},
+			]
+
+			domains: [
+				"cart:8080",
+			]
+
+			routes: {
+				"/": {
+					prefix_rewrite: "/"
+
+					upstreams: {
+						"cart": {
+							gsl.#Upstream
+							gsl.#SpireUpstream & {
+								#context: context.SpireContext
+								#subjects: ["robot-shop-cart"]
+							}
+
+							namespace:       "robot-shop"
+							target_listener: "cart"
+						}
+					}
+				}
+			}
+		}
+
+		"ratings": {
+			gsl.#AutoEgressListener
+
+			custom_headers: [
+				{
+					key:   "x-forwarded-proto"
+					value: "https"
+				},
+			]
+
+			domains: [
+				"ratings:80",
+			]
+
+			routes: {
+				"/": {
+					prefix_rewrite: "/"
+
+					upstreams: {
+						"ratings": {
+							gsl.#Upstream
+							gsl.#SpireUpstream & {
+								#context: context.SpireContext
+								#subjects: ["robot-shop-ratings"]
+							}
+
+							namespace:       "robot-shop"
+							target_listener: "ratings"
+						}
+					}
+				}
+			}
+		}
+
+		"payment": {
+			gsl.#AutoEgressListener
+
+			custom_headers: [
+				{
+					key:   "x-forwarded-proto"
+					value: "https"
+				},
+			]
+
+			domains: [
+				"payment:8080",
+			]
+
+			routes: {
+				"/": {
+					prefix_rewrite: "/"
+
+					upstreams: {
+						"payment": {
+							gsl.#Upstream
+							gsl.#SpireUpstream & {
+								#context: context.SpireContext
+								#subjects: ["robot-shop-payment"]
+							}
+
+							namespace:       "robot-shop"
+							target_listener: "payment"
+						}
+					}
+				}
+			}
+		}
+
+		"shipping": {
+			gsl.#AutoEgressListener
+
+			custom_headers: [
+				{
+					key:   "x-forwarded-proto"
+					value: "https"
+				},
+			]
+
+			domains: [
+				"shipping:8080",
+			]
+
+			routes: {
+				"/": {
+					prefix_rewrite: "/"
+
+					upstreams: {
+						"shipping": {
+							gsl.#Upstream
+							gsl.#SpireUpstream & {
+								#context: context.SpireContext
+								#subjects: ["robot-shop-shipping"]
+							}
+
+							namespace:       "robot-shop"
+							target_listener: "shipping"
+						}
+					}
+				}
+			}
+		}
+	}
 }
 
 exports: "web": web

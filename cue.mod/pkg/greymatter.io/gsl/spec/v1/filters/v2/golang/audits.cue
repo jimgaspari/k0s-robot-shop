@@ -3,7 +3,8 @@ package golang
 // Greymatter Audits Filter Configuration
 #AuditsConfig: {
 	// Required: topic for audit events
-	topic: string
+	topic:   string
+	version: "v2"
 
 	// Payload emission configuration
 	payloadEmission?: {
@@ -12,9 +13,18 @@ package golang
 		maxBufferSize?:   string
 	}
 
-	// File emitter configuration (optional)
-	// If not specified, defaults to stdout
-	fileName?: string
+	// Rolling file configuration for file-based emitters (optional)
+	rollingFileConfig?: {
+		fileName?:       string
+		maxFileSize?:    int
+		maxFileBackups?: int
+		maxAgeInDays?:   int
+		compressFile?:   bool
+	}
+
+	// msTimestampEnabled enables milliseconds timestamp to allow better resolution for audit logs.
+	// Default is true.
+	msTimestampEnabled?: bool
 
 	// OpenSearch emitter configuration (optional)
 	opensearch?: {
